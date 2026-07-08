@@ -14,7 +14,7 @@ Project : PACE
 # --------------------------------------------------------
 # Imports
 # --------------------------------------------------------
-
+import json
 import requests
 from .lexical_builder import LexicalBuilder
 from datetime import datetime
@@ -73,13 +73,23 @@ class PlaneProvider(ProjectManagementProvider):
             "Content-Type": "application/json"
 
         }
-    
+    # --------------------------------------------------
+    # Connection
+        # --------------------------------------------------
+
+    def connect(self):
+
+        """
+        Establish provider connection.
+        """
+
+        return self.health()
     
     # --------------------------------------------------
     # Create Issue
     # --------------------------------------------------
 
-    def create_issue(
+    def create_ticket(
 
         self,
         ticket
@@ -135,7 +145,7 @@ class PlaneProvider(ProjectManagementProvider):
             "priority": priority
 
         }
-        import json
+        
         print("\n========== LEXICAL PAYLOAD ==========")
         print(json.dumps(payload,indent=2))
         print("\n====================\n")
@@ -164,7 +174,7 @@ class PlaneProvider(ProjectManagementProvider):
 
             )
 
-        issue = response.json()
+        plane_ticket= response.json()
 
         plane_url = (
 
@@ -173,7 +183,7 @@ class PlaneProvider(ProjectManagementProvider):
             f"/projects/"
             f"{self.project_id}"
             f"/issues/"
-            f"{issue['id']}"
+            f"{plane_ticket['id']}"
 
         )
 
@@ -181,13 +191,13 @@ class PlaneProvider(ProjectManagementProvider):
 
             "provider": "Plane",
 
-            "issue_id": issue["id"],
+            "issue_id": plane_ticket["id"],
 
-            "ticket_id": f"PACE-{issue['sequence_id']}",
+            "ticket_id": f"PACE-{plane_ticket['sequence_id']}",
 
-            "sequence_id": issue["sequence_id"],
+            "sequence_id": plane_ticket["sequence_id"],
 
-            "summary": ticket.summary,
+            "title": ticket.summary,
 
             "description": ticket.description,
 
@@ -215,7 +225,7 @@ class PlaneProvider(ProjectManagementProvider):
     # Create Multiple Issues
     # --------------------------------------------------
 
-    def create_multiple_issues(
+    def create_multiple_tickets(
 
         self,
 
@@ -233,7 +243,7 @@ class PlaneProvider(ProjectManagementProvider):
 
             created.append(
 
-            self.create_issue(ticket)
+            self.create_ticket(ticket)
 
         )
 
@@ -276,16 +286,27 @@ class PlaneProvider(ProjectManagementProvider):
             )
 
         return response.json()
+    def get_project(self,project_id):
+
+        projects = self.get_projects()
+
+        for project in projects:
+
+            if project["id"] == project_id:
+
+                return project
+
+        return None
 
     # --------------------------------------------------
     # Get Issue
     # --------------------------------------------------
 
-    def get_issue(
+    def get_ticket(
 
         self,
 
-        issue_id
+        ticket_id
 
     ):
 
@@ -295,7 +316,7 @@ class PlaneProvider(ProjectManagementProvider):
 
             f"/projects/{self.project_id}"
 
-            f"/issues/{issue_id}/"
+            f"/issues/{ticket_id}/"
 
         )
 
@@ -327,11 +348,11 @@ class PlaneProvider(ProjectManagementProvider):
     # Update Issue
     # --------------------------------------------------
 
-    def update_issue(
+    def update_ticket(
 
         self,
 
-        issue_id,
+        ticket_id,
 
         data
 
@@ -343,7 +364,7 @@ class PlaneProvider(ProjectManagementProvider):
 
             f"/projects/{self.project_id}"
 
-            f"/issues/{issue_id}/"
+            f"/issues/{ticket_id}/"
 
         )
 
@@ -377,11 +398,11 @@ class PlaneProvider(ProjectManagementProvider):
     # Assign Issue
     # --------------------------------------------------
 
-    def assign_issue(
+    def assign_ticket(
 
         self,
 
-        issue_id,
+        ticket_id,
 
         assignee
 
@@ -403,6 +424,25 @@ class PlaneProvider(ProjectManagementProvider):
             "Assign Issue is not implemented."
 
         )
+    # --------------------------------------------------
+    # Attachment
+    # --------------------------------------------------
+
+    def add_attachment(
+
+    self,
+
+    ticket_id,
+
+    attachment
+
+    ):
+
+        raise NotImplementedError(
+
+        "Plane attachment upload not implemented."
+
+    )
 
     # --------------------------------------------------
     # Add Comment
@@ -412,7 +452,7 @@ class PlaneProvider(ProjectManagementProvider):
 
         self,
 
-        issue_id,
+        ticket_id,
 
         comment
 
@@ -428,11 +468,11 @@ class PlaneProvider(ProjectManagementProvider):
     # Close Issue
     # --------------------------------------------------
 
-    def close_issue(
+    def close_ticket(
 
         self,
 
-        issue_id
+        ticket_id
 
     ):
 
@@ -479,3 +519,96 @@ class PlaneProvider(ProjectManagementProvider):
                 "error": str(e)
 
             }
+    # --------------------------------------------------
+    # Sprint
+    # --------------------------------------------------
+
+    def get_sprints(self):
+
+        raise NotImplementedError(
+
+            "Sprint retrieval will be implemented with Plane Cycles."
+
+        )
+
+
+    def get_active_sprint(self):
+
+        raise NotImplementedError(
+
+            "Active Sprint retrieval will be implemented."
+
+        )
+    # --------------------------------------------------
+    # Team
+    # --------------------------------------------------
+
+    def get_team_members(self):
+
+        raise NotImplementedError(
+
+            "Team member retrieval not implemented."
+
+        )
+
+
+    def get_workload(self):
+
+        raise NotImplementedError(
+
+            "Workload retrieval not implemented."
+
+    )
+    # --------------------------------------------------
+    # Search
+    # --------------------------------------------------
+
+    def search_ticket(
+
+        self,
+
+        keyword
+
+    ):
+
+        raise NotImplementedError(
+
+            "Ticket search not implemented."
+
+        )
+    # --------------------------------------------------
+    # Delete
+    # --------------------------------------------------
+
+    def delete_ticket(
+
+        self,
+
+        ticket_id
+
+    ):
+
+        raise NotImplementedError(
+
+            "Delete Ticket not implemented."
+
+        )
+    # --------------------------------------------------
+    # Transition
+    # --------------------------------------------------
+
+    def transition_ticket(
+
+        self,
+
+        ticket_id,
+
+        status
+
+    ):
+
+        raise NotImplementedError(
+
+        "Workflow transitions not implemented."
+
+        )

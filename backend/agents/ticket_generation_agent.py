@@ -136,30 +136,65 @@ def generate_ticket(task: str):
 
     return TicketSchema(
 
-        summary=data.get("summary", task),
+    summary=data.get(
 
-        description=data.get("description", ""),
+        "summary",
 
-        business_value=data.get("business_value", ""),
+        task
 
-        story_points=data.get("story_points", 3),
+    ),
 
-        priority=data.get("priority", "Medium"),
+    description=data.get(
 
-        assignee="",
+        "description",
 
-        labels=data.get("labels", []),
+        ""
 
-        acceptance_criteria=data.get(
+    ),
 
-            "acceptance_criteria",
+    business_value=data.get(
 
-            []
+        "business_value",
 
-        )
+        ""
+
+    ),
+
+    story_points=data.get(
+
+        "story_points",
+
+        3
+
+    ),
+
+    priority=data.get(
+
+        "priority",
+
+        "Medium"
+
+    ),
+
+    assignee="",
+
+    labels=data.get(
+
+        "labels",
+
+        []
+
+    ),
+
+    acceptance_criteria=data.get(
+
+        "acceptance_criteria",
+
+        []
 
     )
 
+)
 
 # --------------------------------------------------------
 # Generate Multiple Tickets

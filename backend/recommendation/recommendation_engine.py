@@ -1,178 +1,184 @@
 """
-File: recommendation_engine.py
+==========================================================
+File : recommendation_engine.py
 
 Purpose:
-Ranks employees for a task based on:
+Enterprise AI Recommendation Engine.
 
-1. Skill Match
-2. Performance
-3. Experience
-4. Current Workload
+This module orchestrates the complete
+recommendation pipeline.
 
-Always returns recommendations,
-even if no exact skill match exists.
+Pipeline
+
+Task
+    ↓
+Candidate Builder
+    ↓
+Scoring Engine
+    ↓
+Ranking Engine
+    ↓
+Confidence Engine
+    ↓
+Reasoning Engine
+    ↓
+Final Recommendation
+
+Author : Shravan Kumar N
+Project : PACE
+==========================================================
 """
 
-from recommendation.skill_matcher import (
-    find_matching_employees
+from recommendation.candidate_builder import (
+    CandidateBuilder
 )
 
-from reasoning.reasoning_engine import (
-    generate_reasoning
+from recommendation.scoring_engine import (
+    ScoringEngine
 )
+
+from recommendation.ranking_engine import (
+    RankingEngine
+)
+
+from recommendation.confidence_engine import (
+    ConfidenceEngine
+)
+
+from recommendation.reasoning_engine import (
+    ReasoningEngine
+)
+
+
+class RecommendationEngine:
+
+    """
+    Coordinates the complete
+    AI recommendation workflow.
+    """
+
+    def __init__(self):
+
+        self.builder = CandidateBuilder()
+
+        self.scoring = ScoringEngine()
+
+        self.ranking = RankingEngine()
+
+        self.confidence = ConfidenceEngine()
+
+        self.reasoning = ReasoningEngine()
+
+    # --------------------------------------------------
+
+    def recommend(
+
+        self,
+
+        task,
+
+        employees_df,
+
+        workload_dict
+
+    ):
+
+        # ----------------------------------------
+        # Step 1
+        # Build Candidates
+        # ----------------------------------------
+
+        candidates = self.builder.build_candidates(
+
+            task,
+
+            employees_df
+
+        )
+
+        # ----------------------------------------
+        # Step 2
+        # Score Candidates
+        # ----------------------------------------
+
+        scored_candidates = self.scoring.score_candidates(
+
+            candidates,
+
+            workload_dict
+
+        )
+
+        # ----------------------------------------
+        # Step 3
+        # Rank Candidates
+        # ----------------------------------------
+
+        ranking_result = self.ranking.rank(
+
+            scored_candidates
+
+        )
+
+        # ----------------------------------------
+        # Step 4
+        # Confidence
+        # ----------------------------------------
+
+        ranking_result["confidence"] = (
+
+            self.confidence.calculate(
+
+                ranking_result["ranking"]
+
+            )
+
+        )
+
+        # ----------------------------------------
+        # Step 5
+        # Explainability
+        # ----------------------------------------
+
+        ranking_result = self.reasoning.generate(
+
+            ranking_result
+
+        )
+
+        return ranking_result
+
+
+# ------------------------------------------------------
+# Backward Compatibility
+# ------------------------------------------------------
+
+_engine = RecommendationEngine()
 
 
 def recommend_employees(
-        task,
-        employees_df,
-        workload_dict
+
+    task,
+
+    employees_df,
+
+    workload_dict
+
 ):
+    """
+    Legacy wrapper.
 
-    matched_employees = find_matching_employees(
+    Existing code can continue calling
+    recommend_employees() without any
+    modifications.
+    """
+
+    return _engine.recommend(
+
         task,
-        employees_df
-    )
 
-    # -----------------------------------
-    # If no match exists,
-    # consider everyone.
-    # -----------------------------------
+        employees_df,
 
-    use_all = False
-
-    if len(matched_employees) == 0:
-
-        use_all = True
-
-        matched_employees = list(
-            employees_df["Employee"]
-        )
-
-    recommendations = []
-
-    for _, employee in employees_df.iterrows():
-
-        employee_name = employee["Employee"]
-
-        if employee_name not in matched_employees:
-            continue
-
-        performance_score = (
-            employee["Performance"] * 10
-        )
-
-        experience_score = (
-            employee["Experience_Years"] * 10
-        )
-
-        workload = workload_dict.get(
-            employee_name,
-            0
-        )
-
-        availability_score = (
-            100 - workload
-        )
-
-        total_score = (
-
-            performance_score
-
-            + experience_score
-
-            + availability_score
-
-        )
-
-        if use_all:
-
-            confidence = min(
-
-                round(
-                    (total_score / 350) * 100
-                ),
-
-                60
-
-            )
-
-            skill_match = False
-
-        else:
-
-            confidence = min(
-
-                round(
-                    (total_score / 250) * 100
-                ),
-
-                100
-
-            )
-
-            skill_match = True
-
-        employee_data = {
-
-            "Skills":
-            employee["Skills"],
-
-            "Performance":
-            employee["Performance"],
-
-            "Experience":
-            employee["Experience_Years"],
-
-            "Workload":
-            workload,
-
-            "Skill_Match":
-            skill_match
-
-        }
-
-        reasoning = generate_reasoning(
-            employee_data
-        )
-
-        recommendations.append(
-
-            {
-
-                "Employee":
-                employee_name,
-
-                "Score":
-                total_score,
-
-                "Confidence":
-                confidence,
-
-                "Performance":
-                employee["Performance"],
-
-                "Experience":
-                employee["Experience_Years"],
-
-                "Workload":
-                workload,
-
-                "Skill_Match":
-                skill_match,
-
-                "Reasoning":
-                reasoning
-
-            }
-
-        )
-
-    recommendations.sort(
-
-        key=lambda x: x["Score"],
-
-        reverse=True
+        workload_dict
 
     )
-
-    return recommendations

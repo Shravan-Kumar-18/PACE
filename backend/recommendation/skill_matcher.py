@@ -15,7 +15,7 @@ def find_matching_employees(
     Returns matching employees.
     """
 
-    matches = []
+    matches = {}
 
     task = task.lower()
 
@@ -37,9 +37,7 @@ def find_matching_employees(
                 "python" in skills
                 or "fastapi" in skills
             ):
-                matches.append(
-                    employee["Employee"]
-                )
+                matches[employee["Employee"]] = 1.0
 
         # --------------------------
         # Frontend Tasks
@@ -52,9 +50,7 @@ def find_matching_employees(
 
             if "react" in skills:
 
-                matches.append(
-                    employee["Employee"]
-                )
+                matches[employee["Employee"]] = 1.0
 
         # --------------------------
         # Testing Tasks
@@ -66,9 +62,7 @@ def find_matching_employees(
                 or "qa" in skills
             ):
 
-                matches.append(
-                    employee["Employee"]
-                )
+                matches[employee["Employee"]] = 1.0
 
         # --------------------------
         # Deployment Tasks
@@ -81,9 +75,7 @@ def find_matching_employees(
                 or "aws" in skills
             ):
 
-                matches.append(
-                    employee["Employee"]
-                )
+                matches[employee["Employee"]] = 1.0
 
         # --------------------------
         # Chatbot / AI Tasks
@@ -99,8 +91,6 @@ def find_matching_employees(
                 or "langchain" in skills
             ):
 
-                matches.append(
-                    employee["Employee"]
-                )
+                matches[employee["Employee"]] = 1.0
 
     return matches

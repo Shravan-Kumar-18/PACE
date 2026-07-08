@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 @dataclass
 class TicketSchema:
 
-    summary: str
+    title: str
 
     description: str
 

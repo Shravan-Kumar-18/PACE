@@ -3,18 +3,16 @@
 File : meeting_routes.py
 
 Purpose:
-Provides all Meeting Processing APIs.
+Meeting Processing APIs.
 
 Responsibilities
 ----------------
-
 • Upload meeting audio
-• Process meeting recording
+• Execute the complete PACE workflow
 • Process transcript
-• Execute complete PACE workflow
 
-This router is responsible only for
-meeting-related operations.
+Business logic is delegated to
+GraphRunner.
 
 Author : Shravan Kumar N
 Project : PACE
@@ -25,22 +23,23 @@ Project : PACE
 # Imports
 # --------------------------------------------------------
 
-from fastapi import APIRouter
-from fastapi import UploadFile
-from fastapi import File
-from fastapi import HTTPException
+import os
+import tempfile
 
-from speech.process_audio import process_audio
+from fastapi import (
+    APIRouter,
+    UploadFile,
+    File,
+    HTTPException
+)
 
-from workflow.pace_workflow import (
-    run_pace_workflow
+from graph.graph_runner import (
+    GraphRunner
 )
 
 from models.transcript_request import (
     TranscriptRequest
 )
-
-import os
 
 # --------------------------------------------------------
 # Router
@@ -48,13 +47,13 @@ import os
 
 router = APIRouter()
 
+runner = GraphRunner()
+
 # --------------------------------------------------------
 # Process Meeting Audio
 # --------------------------------------------------------
 
-@router.post(
-    "/process-meeting-audio"
-)
+@router.post("/process-meeting-audio")
 async def process_meeting_audio(
     file: UploadFile = File(...)
 ):
@@ -62,13 +61,18 @@ async def process_meeting_audio(
     try:
 
         os.makedirs(
+
             "recordings",
+
             exist_ok=True
+
         )
 
-        file_path = (
+        file_path = os.path.join(
 
-            f"recordings/{file.filename}"
+            "recordings",
+
+            file.filename
 
         )
 
@@ -86,13 +90,11 @@ async def process_meeting_audio(
 
             )
 
-        results = process_audio(
+        return runner.run(
 
             file_path
 
         )
-
-        return results
 
     except Exception as e:
 
@@ -104,46 +106,41 @@ async def process_meeting_audio(
 
         )
 
-
 # --------------------------------------------------------
 # Process Transcript
 # --------------------------------------------------------
 
-@router.post(
-    "/process-transcript"
-)
+@router.post("/process-transcript")
 def process_transcript(
 
     request: TranscriptRequest
 
 ):
 
-    try:
+    """
+    Executes the LangGraph workflow
+    using a transcript.
 
-        return run_pace_workflow(
+    NOTE:
+    Transcript execution will be
+    supported after the graph is
+    updated to accept transcript
+    input directly.
+    """
 
-            request.transcript
+    raise HTTPException(
 
-        )
+        status_code=501,
 
-    except Exception as e:
+        detail="Transcript processing through LangGraph is under development."
 
-        raise HTTPException(
-
-            status_code=500,
-
-            detail=str(e)
-
-        )
-
+    )
 
 # --------------------------------------------------------
-# Run PACE Workflow
+# Run PACE
 # --------------------------------------------------------
 
-@router.post(
-    "/run-pace"
-)
+@router.post("/run-pace")
 def run_pace(
 
     request: TranscriptRequest
@@ -151,26 +148,15 @@ def run_pace(
 ):
 
     """
-    Alias endpoint.
+    Legacy endpoint.
 
-    Executes the full PACE
-    workflow using a transcript.
+    Kept for backward compatibility.
     """
 
-    try:
+    raise HTTPException(
 
-        return run_pace_workflow(
+        status_code=501,
 
-            request.transcript
+        detail="Use /process-meeting-audio endpoint."
 
-        )
-
-    except Exception as e:
-
-        raise HTTPException(
-
-            status_code=500,
-
-            detail=str(e)
-
-        )
+    )

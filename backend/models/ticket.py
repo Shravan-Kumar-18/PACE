@@ -29,38 +29,34 @@ from pydantic import BaseModel
 # --------------------------------------------------------
 # Ticket Model
 # --------------------------------------------------------
+from typing import List, Optional
+from pydantic import BaseModel
 
-class TicketCreate(BaseModel):
 
-    """
-    Represents a ticket to be created
-    in any Project Management tool.
-    """
+class Ticket(BaseModel):
+
+    ticket_id: Optional[str] = None
 
     title: str
 
     description: str
 
-    employee: Optional[str] = None
+    assignee: Optional[str] = None
 
     priority: str = "medium"
 
+    story_points: int = 3
+
+    business_value: str = ""
+
+    status: str = "Draft"
+
+    sprint: Optional[str] = None
+
+    labels: List[str] = []
+
+    dependencies: List[str] = []
+
     acceptance_criteria: List[str] = []
 
-
-# --------------------------------------------------------
-# Ticket Response
-# --------------------------------------------------------
-
-class TicketResponse(BaseModel):
-
-    """
-    Standard response returned by
-    every Project Management Provider.
-    """
-
-    issue_id: str
-
-    issue_key: str
-
-    status: str
+    recommendation: Optional[dict] = None

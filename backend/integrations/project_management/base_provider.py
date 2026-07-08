@@ -3,189 +3,233 @@
 File : base_provider.py
 
 Purpose:
-Defines the abstract interface that every
-Project Management integration must implement.
+Defines the enterprise interface that every
+Project Management provider must implement.
 
-This allows PACE to support multiple project
-management tools (Plane, Jira, Azure DevOps, etc.)
-without changing the rest of the application.
+PACE interacts only with this interface.
 
-Future providers only need to implement this interface.
+Providers:
+    • Plane
+    • Jira
+    • Azure DevOps
+    • GitHub Projects
+    • ClickUp
+    • Asana
+    • Monday.com
 
 Author : Shravan Kumar N
 Project : PACE
 ==========================================================
 """
 
-# --------------------------------------------------------
-# Imports
-# --------------------------------------------------------
+from abc import ABC
+from abc import abstractmethod
 
-from abc import ABC, abstractmethod
-
-
-# --------------------------------------------------------
-# Abstract Base Class
-# --------------------------------------------------------
 
 class ProjectManagementProvider(ABC):
 
     """
-    Every Project Management provider must
-    implement these methods.
-
-    Example:
-
-    PlaneProvider(ProjectManagementProvider)
-
-    JiraProvider(ProjectManagementProvider)
-
-    AzureDevOpsProvider(ProjectManagementProvider)
+    Enterprise Project Management Provider Interface.
     """
 
-    # ----------------------------------------------------
-    # Create Single Issue
-    # ----------------------------------------------------
+    # --------------------------------------------------
+    # Connection
+    # --------------------------------------------------
 
     @abstractmethod
-    def create_issue(
-
-        self,
-
-        title,
-
-        description,
-
-        priority="medium",
-
-        assignee=None,
-
-        acceptance_criteria=None
-
-    ):
+    def connect(self):
         """
-        Creates a single issue in the
-        Project Management system.
+        Establish provider connection.
         """
         pass
 
-    # ----------------------------------------------------
-    # Create Multiple Issues
-    # ----------------------------------------------------
-
     @abstractmethod
-    def create_multiple_issues(
-
-        self,
-
-        issues
-
-    ):
+    def health(self):
         """
-        Creates multiple issues.
-
-        Used by PACE after meeting processing.
+        Returns provider health.
         """
         pass
 
-    # ----------------------------------------------------
-    # Get All Projects
-    # ----------------------------------------------------
+    # --------------------------------------------------
+    # Projects
+    # --------------------------------------------------
 
     @abstractmethod
     def get_projects(self):
         """
-        Returns all available projects.
+        Returns all projects.
         """
         pass
 
-    # ----------------------------------------------------
-    # Get Specific Issue
-    # ----------------------------------------------------
-
     @abstractmethod
-    def get_issue(
-
+    def get_project(
         self,
-
-        issue_id
-
+        project_id
     ):
         """
-        Fetch details of an issue.
+        Returns a project.
         """
         pass
 
-    # ----------------------------------------------------
-    # Update Existing Issue
-    # ----------------------------------------------------
+    # --------------------------------------------------
+    # Team
+    # --------------------------------------------------
 
     @abstractmethod
-    def update_issue(
+    def get_team_members(self):
+        """
+        Returns project members.
+        """
+        pass
 
+    @abstractmethod
+    def get_workload(self):
+        """
+        Returns workload information.
+        """
+        pass
+
+    # --------------------------------------------------
+    # Sprint
+    # --------------------------------------------------
+
+    @abstractmethod
+    def get_sprints(self):
+        """
+        Returns all sprints.
+        """
+        pass
+
+    @abstractmethod
+    def get_active_sprint(self):
+        """
+        Returns current sprint.
+        """
+        pass
+
+    # --------------------------------------------------
+    # Tickets
+    # --------------------------------------------------
+
+    @abstractmethod
+    def create_ticket(
         self,
+        ticket
+    ):
+        """
+        Creates one ticket.
+        """
+        pass
 
-        issue_id,
+    @abstractmethod
+    def create_multiple_tickets(
+        self,
+        tickets
+    ):
+        """
+        Creates multiple tickets.
+        """
+        pass
 
+    @abstractmethod
+    def get_ticket(
+        self,
+        ticket_id
+    ):
+        """
+        Returns ticket.
+        """
+        pass
+
+    @abstractmethod
+    def update_ticket(
+        self,
+        ticket_id,
         data
-
     ):
         """
-        Updates an issue.
+        Updates ticket.
         """
         pass
-
-    # ----------------------------------------------------
-    # Assign Issue
-    # ----------------------------------------------------
 
     @abstractmethod
-    def assign_issue(
-
+    def assign_ticket(
         self,
-
-        issue_id,
-
+        ticket_id,
         assignee
-
     ):
         """
-        Assign an issue to an employee.
+        Assign ticket.
         """
         pass
 
-    # ----------------------------------------------------
-    # Add Comment
-    # ----------------------------------------------------
+    @abstractmethod
+    def transition_ticket(
+        self,
+        ticket_id,
+        status
+    ):
+        """
+        Move ticket workflow.
+        """
+        pass
+
+    @abstractmethod
+    def close_ticket(
+        self,
+        ticket_id
+    ):
+        """
+        Close ticket.
+        """
+        pass
+
+    @abstractmethod
+    def delete_ticket(
+        self,
+        ticket_id
+    ):
+        """
+        Delete ticket.
+        """
+        pass
+
+    # --------------------------------------------------
+    # Comments
+    # --------------------------------------------------
 
     @abstractmethod
     def add_comment(
-
         self,
-
-        issue_id,
-
+        ticket_id,
         comment
-
     ):
         """
-        Adds a comment to an issue.
+        Adds comment.
         """
         pass
 
-    # ----------------------------------------------------
-    # Close Issue
-    # ----------------------------------------------------
-
     @abstractmethod
-    def close_issue(
-
+    def add_attachment(
         self,
-
-        issue_id
-
+        ticket_id,
+        attachment
     ):
         """
-        Marks issue as completed.
+        Upload attachment.
+        """
+        pass
+
+    # --------------------------------------------------
+    # Search
+    # --------------------------------------------------
+
+    @abstractmethod
+    def search_ticket(
+        self,
+        keyword
+    ):
+        """
+        Search tickets.
         """
         pass

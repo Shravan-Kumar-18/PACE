@@ -22,6 +22,10 @@ import TicketsCard        from "./components/TicketsCard";
 import ExecutiveSnapshot  from "./components/ExecutiveSnapshot";
 import ProjectHealth      from "./components/ProjectHealth";
 import Footer             from "./components/Footer";
+import SprintPlanningCard from "./components/SprintPlanningCard";
+import DependencyCard from "./components/DependencyCard";
+import ImpactCard from "./components/ImpactCard";
+import ExecutiveDecisionCard from "./components/ExecutiveDecisionCard";
 import "./App.css";
 
 const NAV = [
@@ -55,6 +59,10 @@ export default function App() {
   const [transcript, setTranscript]       = useState("");
   const [acceptanceCriteria, setAcceptanceCriteria] = useState([]);
   const [generatedTickets, setGeneratedTickets] = useState([]);
+  const [sprint, setSprint] = useState({});
+  const [dependency, setDependency] = useState({});
+  const [impact, setImpact] = useState({});
+  const [executive, setExecutive] = useState({});
 
   useEffect(() => {
     document.body.className = darkMode ? "dark" : "light";
@@ -73,6 +81,10 @@ export default function App() {
   setAcceptanceCriteria(data.acceptance_criteria);
   setTickets(data.generated_tickets || []);
   setGeneratedTickets(data.generated_tickets || []);
+  setSprint(data.sprint_plan || {});
+  setDependency(data.dependency_analysis || {});
+  setImpact(data.impact_analysis || {});
+  setExecutive(data.executive_decision || {});
   setApprovedTickets([]);
   setActivePage("overview");
 };
@@ -268,23 +280,41 @@ export default function App() {
         />
 
       </div>
-
       <div className="grid-2">
 
-        <WorkloadChart
+    <SprintPlanningCard
+        sprint={sprint}
+    />
 
-          team={team}
+    <ExecutiveDecisionCard
+        executive={executive}
+    />
 
-        />
+</div>
 
-        <AIInsights
+<div className="grid-2">
 
-          team={team}
+    <WorkloadChart
+        team={team}
+    />
 
-        />
+    <ImpactCard
+        impact={impact}
+    />
 
-      </div>
+</div>
 
+<div className="grid-2">
+
+    <AIInsights
+        team={team}
+    />
+
+    <DependencyCard
+        dependency={dependency}
+    />
+
+</div>
     </>
 
 );

@@ -1,16 +1,34 @@
 """
-File: ticket_request.py
+==========================================================
+File : ticket_request.py
+
+Purpose:
+API Request Model
+
+Author : Shravan Kumar N
+Project : PACE
+==========================================================
 """
+
+from typing import List, Optional
 
 from pydantic import BaseModel
 
 
-class TicketRequest(
-    BaseModel
-):
+class TicketRequest(BaseModel):
 
-    task: str
+    title: str
 
-    assignee: str
+    description: str
 
-    acceptance_criteria: str
+    priority: str = "medium"
+
+    story_points: int = 3
+
+    assignee: Optional[str] = None
+
+    business_value: str = ""
+
+    labels: List[str] = []
+
+    acceptance_criteria: List[str] = []

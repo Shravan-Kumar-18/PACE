@@ -3,19 +3,13 @@
 File : provider_factory.py
 
 Purpose:
-Factory class responsible for selecting the
-appropriate Project Management provider.
+Enterprise Provider Factory.
 
-The rest of the PACE application should NEVER
-directly create PlaneProvider or JiraProvider.
+Responsible for creating the configured
+Project Management provider.
 
-Instead, every module should call:
-
-    get_pm_provider()
-
-This makes switching between Plane, Jira,
-Azure DevOps or any future platform as simple
-as changing one environment variable.
+PACE never directly creates PlaneProvider,
+JiraProvider or AzureProvider.
 
 Author : Shravan Kumar N
 Project : PACE
@@ -26,82 +20,124 @@ Project : PACE
 # Imports
 # --------------------------------------------------------
 
-import os
+from config.settings import PM_PROVIDER
 
-from dotenv import load_dotenv
-
-from .plane_provider import PlaneProvider
+from integrations.project_management.plane_provider import (
+    PlaneProvider
+)
 
 # Future Providers
-# from .jira_provider import JiraProvider
-# from .azure_devops_provider import AzureDevOpsProvider
+'''from integrations.project_management.jira_provider import (
+    JiraProvider
+)'''
+
+'''from integrations.project_management.azure_provider import (
+    AzureProvider
+)'''
+
+'''from integrations.project_management.github_provider import (
+    GithubProvider
+)'''
 
 
 # --------------------------------------------------------
-# Load Environment Variables
+# Provider Factory
 # --------------------------------------------------------
 
-load_dotenv()
+class ProviderFactory:
+
+    """
+    Factory responsible for creating
+    Project Management providers.
+    """
+
+    _providers = {
+
+        "plane": PlaneProvider,
+
+        #"jira": JiraProvider,
+
+        #"azure": AzureProvider,
+
+        #"github": GithubProvider
+
+    }
+
+    # --------------------------------------------------
+
+    @classmethod
+    def register_provider(
+
+        cls,
+
+        name,
+
+        provider_class
+
+    ):
+
+        """
+        Register a new provider at runtime.
+        """
+
+        cls._providers[name.lower()] = provider_class
+
+    # --------------------------------------------------
+
+    @classmethod
+    def get_provider(
+
+        cls,
+
+        provider_name=None
+
+    ):
+
+        """
+        Returns the requested provider.
+
+        If provider_name is None,
+        the provider configured in
+        settings.py is returned.
+        """
+
+        if provider_name is None:
+
+            provider_name = PM_PROVIDER
+
+        provider_name = provider_name.lower()
+
+        if provider_name not in cls._providers:
+
+            supported = ", ".join(
+
+                cls._providers.keys()
+
+            )
+
+            raise ValueError(
+
+                f"Unsupported Provider '{provider_name}'. "
+
+                f"Supported Providers: {supported}"
+
+            )
+
+        return cls._providers[provider_name]()
 
 
 # --------------------------------------------------------
-# Factory Function
+# Backward Compatibility
 # --------------------------------------------------------
 
 def get_pm_provider():
 
     """
-    Returns the configured Project Management Provider.
+    Legacy wrapper.
 
-    Current Supported Providers
-    ---------------------------
-
-    plane
-
-    Future Providers
-    ----------------
-
-    jira
-
-    azure_devops
-
-    clickup
-
-    asana
+    Existing code using
+    get_pm_provider()
+    continues to work.
     """
-    from config.settings import PM_PROVIDER
-    provider = PM_PROVIDER.lower()
 
-    # --------------------------------------------
-    # Plane
-    # --------------------------------------------
-
-    if provider == "plane":
-
-        return PlaneProvider()
-
-    # --------------------------------------------
-    # Jira
-    # --------------------------------------------
-
-    # elif provider == "jira":
-    #
-    #     return JiraProvider()
-
-    # --------------------------------------------
-    # Azure DevOps
-    # --------------------------------------------
-
-    # elif provider == "azure_devops":
-    #
-    #     return AzureDevOpsProvider()
-
-    # --------------------------------------------
-    # Invalid Provider
-    # --------------------------------------------
-
-    raise ValueError(
-
-        f"Unsupported Project Management Provider : {provider}"
-
-    )
+    return ProviderFactory.get_provider()
